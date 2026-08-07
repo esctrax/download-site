@@ -7,31 +7,36 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 def generate_cover_image(df, output_path):
-    width, height = 800, 1200
+    width, height = 1200, 1800
     img = Image.new('RGB', (width, height), color=(255, 255, 255))
     draw = ImageDraw.Draw(img)
     
     try:
-        font_title = ImageFont.truetype("/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc", 40)
-        font_header = ImageFont.truetype("/System/Library/Fonts/ヒラギノ角ゴシック W4.ttc", 18)
-        font_text = ImageFont.truetype("/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc", 18)
+        # 小さな端末でも見やすいようにフォントサイズを大幅に大きく、太くする
+        font_title = ImageFont.truetype("/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc", 70)
+        font_header = ImageFont.truetype("/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc", 30)
+        font_text = ImageFont.truetype("/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc", 36)
     except IOError:
         font_title = ImageFont.load_default()
         font_header = ImageFont.load_default()
         font_text = ImageFont.load_default()
 
-    draw.text((width/2, 100), "Live Set Timetable", font=font_title, fill=(0, 0, 0), anchor="mm")
+    draw.text((width/2, 150), "Live Set Timetable", font=font_title, fill=(0, 0, 0), anchor="mm")
     
-    start_y = 180
-    row_height = 50
-    # カラム幅の調整（全体で700px程度）
-    col_widths = [60, 180, 80, 110, 110, 160] 
+    row_height = 100
+    # フォント拡大に合わせてカラム幅も拡大 (全体で1120px)
+    col_widths = [90, 310, 110, 160, 190, 260] 
     start_x = (width - sum(col_widths)) / 2
+    
+    # 行数から表全体の高さを計算して、画面の中央付近に配置する
+    total_rows = len(df) + 1 # ヘッダー含む
+    total_table_height = total_rows * row_height
+    start_y = 300 # 少し上寄りに配置
     
     headers = list(df.columns)
     curr_x = start_x
     for i, header in enumerate(headers):
-        w = col_widths[i] if i < len(col_widths) else 100
+        w = col_widths[i] if i < len(col_widths) else 150
         draw.rectangle([curr_x, start_y, curr_x + w, start_y + row_height], outline=(200, 200, 200), fill=(240, 240, 240))
         draw.text((curr_x + w/2, start_y + row_height/2), str(header), font=font_header, fill=(0, 0, 0), anchor="mm")
         curr_x += w
@@ -40,7 +45,7 @@ def generate_cover_image(df, output_path):
     for index, row in df.iterrows():
         curr_x = start_x
         for i, val in enumerate(row):
-            w = col_widths[i] if i < len(col_widths) else 100
+            w = col_widths[i] if i < len(col_widths) else 150
             draw.rectangle([curr_x, start_y, curr_x + w, start_y + row_height], outline=(200, 200, 200))
             draw.text((curr_x + w/2, start_y + row_height/2), str(val), font=font_text, fill=(0, 0, 0), anchor="mm")
             curr_x += w
