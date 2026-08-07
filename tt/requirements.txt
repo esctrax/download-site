@@ -1,0 +1,3 @@
+pandas
+EbookLib
+html2image
